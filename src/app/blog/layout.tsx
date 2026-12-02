@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/blog/shared";
 
 export const metadata: Metadata = {
   title: "Phoenix Token Blog",
-  description: "Read about our latest news and information: Updates, insights, and more.",
+  description: "Insights, updates, and stories from the Phoenix Token ecosystem.",
+  alternates: {
+    canonical: `${SITE_URL}/blog`,
+    types: { "application/rss+xml": `${SITE_URL}/blog/rss.xml` },
+  },
+  openGraph: {
+    title: "Phoenix Token Blog",
+    description: "Insights, updates, and stories from the Phoenix Token ecosystem.",
+    url: `${SITE_URL}/blog`,
+    type: "website",
+  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body
-        className={`antialiased`}
-      >
-          {children}
-      </body>
-    </html>
-  );
+// The root layout already renders <html>/<body>; this layout only adds metadata.
+export default function BlogLayout({ children }: { children: React.ReactNode }) {
+  return children;
 }

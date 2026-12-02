@@ -2,57 +2,54 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { NewsForm } from "@/components/admin/NewsForm";
 import { NewsService, NewsArticle } from "@/services/news.service";
 
 export default function EditNewsPage() {
-  const params = useParams();
+  const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const [news, setNews] = useState<NewsArticle | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [article, setArticle] = useState<NewsArticle | null>(null);
 
   useEffect(() => {
-    if (params.id) {
-      loadArticle(params.id as string);
-    }
-  }, [params.id]);
+    if (!id) return;
+    let cancelled = false;
+    NewsService.getById(id)
+      .then((data) => {
+        if (cancelled) return;
+        if (!data) {
+          toast.error("Article not found");
+          router.replace("/admin/news");
+          return;
+        }
+        setArticle(data);
+      })
+      .catch(() => toast.error("Failed to load article"));
+    return () => {
+      cancelled = true;
+    };
+  }, [id, router]);
 
-  const loadArticle = async (id: string) => {
-    try {
-      const data = await NewsService.getById(id);
-      if (!data) {
-        toast.error("Article not found");
-        router.push("/admin/news");
-        return;
-      }
-      setNews(data);
-    } catch (error) {
-      toast.error("Failed to load article");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
+  if (!article) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+      <div className="animate-pulse p-6" aria-busy aria-label="Loading article">
+        <div className="mb-6 h-10 w-full rounded-lg bg-neutral-200" />
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-4">
+            <div className="h-10 w-2/3 rounded bg-neutral-200" />
+            <div className="h-16 rounded-lg bg-neutral-200" />
+            <div className="h-[480px] rounded-xl bg-neutral-200" />
+          </div>
+          <div className="space-y-4">
+            <div className="h-48 rounded-xl bg-neutral-200" />
+            <div className="h-40 rounded-xl bg-neutral-200" />
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (!news) return null;
-
-  return (
-    <div className="p-6">
-       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Edit Article</h1>
-        <p className="text-gray-500">Update content, fix typos, or change the image.</p>
-      </div>
-      <NewsForm initialData={news} />
-    </div>
-  );
+  // key forces a fresh form when navigating between articles.
+  return <NewsForm key={article.id} initialData={article} />;
 }

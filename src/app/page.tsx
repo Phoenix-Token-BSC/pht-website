@@ -259,8 +259,7 @@ export default function Home() {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const allBlogs = await NewsService.getPublished();
-        setBlogs(allBlogs.slice(0, 4));
+        setBlogs(await NewsService.getPublished(4));
       } catch (error) {
         console.error("Error fetching blogs:", error);
       } finally {

@@ -4,9 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { 
   LayoutDashboard, 
-  Newspaper, 
-  CheckSquare, 
-  Users, 
+  Newspaper,
   Settings,
   LogOut,
   Zap
@@ -23,8 +21,6 @@ interface SidebarProps {
 const navItems = [
   { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { name: "News / Articles", href: "/admin/news", icon: Newspaper },
-  { name: "Tasks / Mining", href: "/admin/tasks", icon: CheckSquare },
-  { name: "Users", href: "/admin/users", icon: Users },
   // { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
 

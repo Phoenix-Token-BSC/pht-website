@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 interface NavItem {
   label: string;
@@ -14,6 +15,9 @@ interface NavItem {
 const Header: React.FC = () => {
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  // Covers /admin/* and /admin-login
+  const isAdminRoute = pathname?.startsWith('/admin') ?? false;
 
   const navItems: NavItem[] = [
     { label: 'About', href: '#about' },
@@ -26,8 +30,10 @@ const Header: React.FC = () => {
     { label: 'Buy Now', href: 'https://pancakeswap.finance/swap?outputCurrency=0x885c99a787BE6b41cbf964174C771A9f7ec48e04' },
   ];
 
+  if (isAdminRoute) return null;
+
   return (
-    <motion.header 
+    <motion.header
       className="fixed top-0 left-0 right-0 z-50 mt-4 mx-4 md:mx-8 rounded-b-3xl"
       initial={{ y: -100 }}
       animate={{ y: 0 }}

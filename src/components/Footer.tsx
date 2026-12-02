@@ -1,9 +1,16 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 const phtlogo = "/images/logo_blank.png";
 
 export const Footer = () => {
+  const pathname = usePathname();
+  // Hide on /admin/* and /admin-login
+  if (pathname?.startsWith("/admin")) return null;
+
   return (
     <footer className="text-sm flex flex-col md:flex-row gap-20 bg-gradient-to-b from-orange-200 to-orange-400 px-8 py-24 text-black md:items-top">
       <div className="md:w-[40%]">
